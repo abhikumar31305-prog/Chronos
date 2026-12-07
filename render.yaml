@@ -8,7 +8,6 @@ services:
     dockerContext: .
     dockerCommand: /bin/sh -c 'exec python -m app.supervisor'
     healthCheckPath: /health
-    maxShutdownDelaySeconds: 300
     autoDeployTrigger: off
     envVars:
       - key: ENVIRONMENT
