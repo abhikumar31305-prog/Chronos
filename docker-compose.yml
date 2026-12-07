@@ -1,0 +1,109 @@
+x-chronos-environment: &chronos-environment
+  ENVIRONMENT: ${ENVIRONMENT:-production}
+  REDIS_URL: ${REDIS_URL:?Set REDIS_URL to a managed Redis service}
+  ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?Set the exact Chrome extension origin in .env}
+  CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-3600}
+  JOB_TTL_SECONDS: ${JOB_TTL_SECONDS:-21600}
+  REDIS_CONNECT_TIMEOUT_SECONDS: ${REDIS_CONNECT_TIMEOUT_SECONDS:-3}
+  REDIS_SOCKET_TIMEOUT_SECONDS: ${REDIS_SOCKET_TIMEOUT_SECONDS:-10}
+  REDIS_RETRY_ATTEMPTS: ${REDIS_RETRY_ATTEMPTS:-3}
+  MAX_REPOSITORY_SIZE_MB: ${MAX_REPOSITORY_SIZE_MB:-500}
+  MAX_ANALYSIS_SECONDS: ${MAX_ANALYSIS_SECONDS:-900}
+  MAX_CONCURRENT_JOBS_PER_IP: ${MAX_CONCURRENT_JOBS_PER_IP:-2}
+  MAX_QUEUE_LENGTH: ${MAX_QUEUE_LENGTH:-20}
+  RATE_LIMIT_PER_IP: ${RATE_LIMIT_PER_IP:-10}
+  RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
+  MAX_RESPONSE_BYTES: ${MAX_RESPONSE_BYTES:-10485760}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  redis:
+    image: redis:7-alpine
+    profiles: ["self-hosted-redis"]
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--save", "60", "1000", "--maxmemory", "512mb", "--maxmemory-policy", "noeviction"]
+    mem_limit: 768m
+    cpus: 0.50
+    networks:
+      - chronos
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment: *chronos-environment
+    command:
+      - python
+      - -m
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --proxy-headers
+      - --forwarded-allow-ips=172.30.0.2
+    networks:
+      - chronos
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    mem_limit: 1g
+    cpus: 0.50
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["python", "-m", "app.worker"]
+    environment: *chronos-environment
+    networks:
+      - chronos
+    mem_limit: 2g
+    cpus: 2.00
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      CHRONOS_DOMAIN: ${CHRONOS_DOMAIN:?Set CHRONOS_DOMAIN to a DNS name pointing to this host}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 0.25
+    networks:
+      chronos:
+        ipv4_address: 172.30.0.2
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
+  caddy-config:
+  redis-data:
+
+networks:
+  chronos:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

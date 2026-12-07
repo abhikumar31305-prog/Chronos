@@ -1,0 +1,11 @@
+{
+  "name": "chronos-extension",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "d3": "^7.9.0"
+  }
+}

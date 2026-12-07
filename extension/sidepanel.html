@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Chronos</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5l3 2"></path></svg>
+          </span>
+          <h1>Chronos</h1>
+        </div>
+        <div class="header-actions">
+          <div id="sync-status" class="sync-status" data-state="idle" role="status" aria-live="polite">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="sync-label">Not synced</span>
+          </div>
+          <button id="refresh-button" class="icon-button" type="button" aria-label="Refresh repository data" title="Refresh repository data" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"></path><path d="M4.8 9a7.5 7.5 0 0 1 12.6-2L20 12M4 17v-5h5"></path><path d="M19.2 15a7.5 7.5 0 0 1-12.6 2L4 12"></path></svg>
+          </button>
+          <div class="options-wrap">
+            <button id="more-button" class="icon-button" type="button" aria-label="More repository options" aria-haspopup="menu" aria-expanded="false" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg>
+            </button>
+            <div id="options-menu" class="options-menu hidden" role="menu" aria-label="Repository options">
+              <a id="open-repository" role="menuitem" href="#" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"></path><path d="m20 4-9 9"></path><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"></path></svg>
+                Open repository on GitHub
+              </a>
+              <button id="copy-repository-url" role="menuitem" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>
+                Copy repository URL
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="repo-card" aria-label="Detected repository">
+        <span class="repo-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"></rect><path d="M8.5 8h7M8.5 12h7M8.5 16h4"></path></svg>
+        </span>
+        <div class="repo-meta">
+          <span class="eyebrow">DETECTED REPOSITORY</span>
+          <div class="repo-name-line">
+            <h2 id="repo-name">No repository detected</h2>
+          </div>
+        </div>
+        <div class="repo-tools">
+          <span id="branch-badge" class="branch-badge hidden" title="Active branch">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="6" r="2"></circle><path d="M8 6h4a6 6 0 0 1 6 6v-4M6 8v8"></path></svg>
+            <code id="branch-name">—</code>
+          </span>
+          <a id="repository-link" class="external-link icon-button" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open repository on GitHub" title="Open repository on GitHub" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"></path><path d="m20 4-9 9"></path><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"></path></svg>
+          </a>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Repository views">
+        <button id="tab-overview" class="tab-button active" type="button" role="tab" aria-selected="true" aria-controls="panel-overview" tabindex="0" data-tab="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg>
+          Overview
+        </button>
+        <button id="tab-evolution" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-evolution" tabindex="-1" data-tab="evolution">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"></path></svg>
+          Evolution
+        </button>
+        <button id="tab-intelligence" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-intelligence" tabindex="-1" data-tab="intelligence">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"></path><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"></path></svg>
+          Intelligence
+        </button>
+        <button id="tab-architecture" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="panel-architecture" tabindex="-1" data-tab="architecture">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="18" cy="6" r="2"></circle><circle cx="12" cy="18" r="2"></circle><path d="M8 6h6a4 4 0 0 1 4 4v2M7.5 8l3.2 7.8M16.5 8l-3.2 7.8"></path></svg>
+          Architecture
+        </button>
+      </nav>
+
+      <main id="content-scroll" class="content-scroll">
+        <div id="state-banner" class="state-banner hidden" role="status" aria-live="polite">
+          <span id="state-message"></span>
+        </div>
+
+        <section id="panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview">
+          <section class="content-section overview-stats" aria-labelledby="overview-heading">
+            <div class="section-title-row">
+              <h2 id="overview-heading">Repository overview</h2>
+              <span class="section-kicker">SNAPSHOT</span>
+            </div>
+            <dl class="stats-grid">
+              <div class="stat-card">
+                <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 4v6M17 4v6M5 12h14v8H5z"></path></svg>Commits</dt>
+                <dd id="stat-commits">—</dd>
+              </div>
+              <div class="stat-card">
+                <dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19v-1a5.5 5.5 0 0 1 11 0v1zM16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.8"></path></svg>Contributors</dt>
+                <dd id="stat-contributors">—</dd>
+              </div>
+              <div class="stat-card">
+                <dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="18" cy="6" r="2"></circle><circle cx="12" cy="18" r="2"></circle><path d="M8 6h4a4 4 0 0 1 4 4v2M12 16v-3"></path></svg>Branches</dt>
+                <dd id="stat-branches">—</dd>
+              </div>
+              <div class="stat-card">
+                <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"></path><path d="M14 4v4h4M8 13h8M8 17h8"></path></svg>Files</dt>
+                <dd id="stat-files">—</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="content-section" aria-labelledby="overview-evolution-heading">
+            <div class="section-title-row chart-title-row">
+              <h2 id="overview-evolution-heading">Repository evolution</h2>
+              <div class="period-switch" role="group" aria-label="Overview activity interval">
+                <button class="period-button active" type="button" data-period="weekly" aria-pressed="true">Weekly</button>
+                <button class="period-button" type="button" data-period="monthly" aria-pressed="false">Monthly</button>
+              </div>
+            </div>
+            <figure class="activity-card">
+              <div class="chart-summary">
+                <div class="chart-total"><strong id="overview-period-total">—</strong><span>commits</span></div>
+                <span id="overview-trend" class="trend-badge hidden"></span>
+              </div>
+              <div class="chart-body">
+                <div id="overview-axis" class="chart-axis" aria-hidden="true"></div>
+                <div id="overview-chart" class="activity-chart" role="img" aria-label="Overview commit activity chart"></div>
+              </div>
+              <figcaption class="chart-caption">
+                <span class="chart-legend"><span class="legend-dot"></span>Commit activity</span>
+                <span id="overview-date-range" class="chart-date-range">No activity data</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section class="content-section" aria-labelledby="contributors-heading">
+            <div class="section-title-row">
+              <h2 id="contributors-heading">Top contributors</h2>
+              <button id="view-all-contributors" class="text-button" type="button" aria-expanded="false">View all <span aria-hidden="true">→</span></button>
+            </div>
+            <div id="top-contributors" class="contributor-list"></div>
+          </section>
+
+          <section class="content-section recent-section" aria-labelledby="recent-heading">
+            <div class="section-title-row">
+              <h2 id="recent-heading">Recent commits</h2>
+              <a id="view-history" class="text-link" href="#" target="_blank" rel="noopener noreferrer" hidden>View history <span aria-hidden="true">→</span></a>
+            </div>
+            <div id="recent-commits" class="commit-list"></div>
+          </section>
+        </section>
+
+        <section id="panel-evolution" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-evolution" hidden>
+          <section class="content-section" aria-labelledby="evolution-heading">
+            <div class="section-title-row chart-title-row">
+              <h2 id="evolution-heading">Repository evolution</h2>
+              <div class="period-switch" role="group" aria-label="Evolution activity interval">
+                <button class="period-button active" type="button" data-period="weekly" aria-pressed="true">Weekly</button>
+                <button class="period-button" type="button" data-period="monthly" aria-pressed="false">Monthly</button>
+              </div>
+            </div>
+            <figure class="activity-card">
+              <div class="chart-summary">
+                <div class="chart-total"><strong id="evolution-period-total">—</strong><span>commits</span></div>
+                <span id="evolution-trend" class="trend-badge hidden"></span>
+              </div>
+              <div class="chart-body">
+                <div id="evolution-axis" class="chart-axis" aria-hidden="true"></div>
+                <div id="evolution-chart" class="activity-chart" role="img" aria-label="Evolution commit activity chart"></div>
+              </div>
+              <figcaption class="chart-caption">
+                <span class="chart-legend"><span class="legend-dot"></span>Commit activity</span>
+                <span id="evolution-date-range" class="chart-date-range">No activity data</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section class="content-section" aria-labelledby="cadence-heading">
+            <div class="section-title-row"><h2 id="cadence-heading">Commit cadence</h2><span id="cadence-period" class="section-kicker">BY WEEK</span></div>
+            <dl class="cadence-grid">
+              <div class="cadence-card"><dt>Average commits</dt><dd id="cadence-average">—</dd></div>
+              <div class="cadence-card"><dt id="cadence-peak-label">Peak activity</dt><dd id="cadence-peak">—</dd></div>
+            </dl>
+          </section>
+
+          <section class="content-section" aria-labelledby="directories-heading">
+            <div class="section-title-row"><h2 id="directories-heading">Most active directories</h2><span class="section-kicker">ACTIVITY</span></div>
+            <div id="active-directories" class="directory-activity-list"></div>
+          </section>
+        </section>
+
+        <section id="panel-intelligence" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-intelligence" hidden>
+          <section class="content-section" aria-labelledby="intelligence-heading">
+            <div class="section-title-row"><h2 id="intelligence-heading">Repository intelligence</h2><span class="section-kicker">DATA-DRIVEN</span></div>
+            <div id="insight-list" class="insight-list"></div>
+          </section>
+
+          <section class="content-section" aria-labelledby="codebase-map-heading">
+            <div class="section-title-row"><h2 id="codebase-map-heading">Codebase Map</h2><span class="section-kicker">STRUCTURE + ACTIVITY</span></div>
+            <p class="map-subtitle">Explore repository structure and modification activity.</p>
+            <div class="tree-controls" role="group" aria-label="Codebase map controls">
+              <button id="tree-expand-all" class="tree-control-button" type="button">Expand all</button>
+              <button id="tree-collapse-all" class="tree-control-button" type="button">Collapse all</button>
+              <button id="tree-reset" class="tree-control-button" type="button">Reset view</button>
+            </div>
+            <div class="tree-legend" aria-label="Relative directory activity">
+              <span><i class="tree-legend-dot low"></i>Low</span>
+              <span><i class="tree-legend-dot moderate"></i>Moderate</span>
+              <span><i class="tree-legend-dot high"></i>High</span>
+              <span><i class="tree-legend-dot none"></i>None</span>
+            </div>
+            <div id="repository-tree" class="repository-tree" role="tree" aria-label="Repository files and directories"></div>
+            <button id="tree-show-more" class="tree-show-more" type="button" hidden>Show more nodes</button>
+            <p id="tree-truncation" class="tree-truncation" hidden></p>
+            <aside id="tree-details" class="tree-details" aria-live="polite">
+              <div id="tree-detail-content"></div>
+            </aside>
+          </section>
+
+          <section class="content-section" aria-labelledby="heatmap-heading">
+            <div class="section-title-row chart-title-row">
+              <h2 id="heatmap-heading">Repository activity</h2>
+              <div class="period-switch" role="group" aria-label="Heatmap activity interval">
+                <button id="heatmap-weekly" class="period-button active" type="button" data-period="weekly" aria-pressed="true">Weekly</button>
+                <button id="heatmap-monthly" class="period-button" type="button" data-period="monthly" aria-pressed="false">Monthly</button>
+              </div>
+            </div>
+            <div id="activity-heatmap" class="activity-heatmap" role="list" aria-label="Commit activity periods"></div>
+            <p id="heatmap-empty" class="empty-state" hidden>No commit activity is available for this repository.</p>
+            <div class="heatmap-caption"><span><i class="heatmap-swatch level-0"></i>Less</span><span><i class="heatmap-swatch level-1"></i><i class="heatmap-swatch level-2"></i><i class="heatmap-swatch level-3"></i><i class="heatmap-swatch level-4"></i>More commits</span><span id="heatmap-date-range" class="heatmap-date-range">No activity data</span></div>
+          </section>
+
+          <section class="content-section" aria-labelledby="dependency-heading">
+            <div class="section-title-row"><h2 id="dependency-heading">Dependency network</h2><span class="section-kicker">DEFERRED</span></div>
+            <div class="unavailable-card">
+              <span class="unavailable-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"></circle><circle cx="18" cy="6" r="2"></circle><circle cx="18" cy="18" r="2"></circle><path d="m8 11 8-4M8 13l8 4"></path></svg>
+              </span>
+              <div>
+                <strong>Dependency network deferred</strong>
+                <p>Chronos does not yet verify imports across all supported languages, so no dependency edges are inferred.</p>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section id="panel-architecture" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-architecture" hidden>
+          <section class="content-section" aria-labelledby="dependency-graph-heading">
+            <div class="section-title-row">
+              <div>
+                <h2 id="dependency-graph-heading">Code dependencies</h2>
+                <p class="map-subtitle">Explore verified imports between tracked source files.</p>
+              </div>
+              <button id="dependency-reset" class="tree-control-button" type="button" disabled>Reset layout</button>
+            </div>
+            <div id="dependency-summary" class="dependency-summary" aria-live="polite">
+              <span id="dependency-node-count">— files</span>
+              <span id="dependency-edge-count">— imports</span>
+              <span id="dependency-cycle-count">— cycles</span>
+            </div>
+            <div class="dependency-filters">
+              <label class="dependency-search">
+                <span class="sr-only">Search files by path or filename</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4 4"></path></svg>
+                <input id="dependency-search" type="search" placeholder="Search files…" autocomplete="off" disabled>
+              </label>
+              <label class="dependency-filter-label">
+                <span class="sr-only">Filter by folder</span>
+                <select id="dependency-folder-filter" aria-label="Filter by folder" disabled>
+                  <option value="">All folders</option>
+                </select>
+              </label>
+              <label class="dependency-filter-label">
+                <span class="sr-only">Filter by language</span>
+                <select id="dependency-language-filter" aria-label="Filter by language" disabled>
+                  <option value="">All languages</option>
+                </select>
+              </label>
+            </div>
+            <div class="dependency-legend" aria-label="Dependency graph legend">
+              <span><i class="legend-node"></i>Folder color</span>
+              <span><i class="legend-line"></i>Imports</span>
+              <span><i class="legend-node circular"></i>Circular dependency</span>
+            </div>
+            <div id="dependency-graph-shell" class="dependency-graph-shell">
+              <svg id="dependency-graph" class="dependency-graph" viewBox="0 0 640 600" role="group" aria-label="Interactive force-directed source file dependency graph" preserveAspectRatio="xMidYMid meet"></svg>
+              <p id="dependency-empty" class="graph-empty">Load a repository to explore its source dependencies.</p>
+            </div>
+            <p id="dependency-status" class="dependency-status" role="status" aria-live="polite"></p>
+            <div id="dependency-warnings" class="dependency-warnings" hidden></div>
+          </section>
+          <section class="content-section" aria-labelledby="dependency-details-heading">
+            <div class="section-title-row">
+              <h2 id="dependency-details-heading">Selected file</h2>
+              <span class="section-kicker">DEPENDENCY IMPACT</span>
+            </div>
+            <div id="dependency-details" class="dependency-details" aria-live="polite">
+              <p class="empty-state">Select a graph node to inspect its imports and dependents.</p>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span class="footer-mark" aria-hidden="true"></span>
+        <span>LOCAL ANALYSIS</span>
+        <span class="footer-separator">·</span>
+        <span>REPOSITORY CODE IS NEVER EXECUTED</span>
+      </footer>
+    </div>
+    <script src="vendor/d3.min.js"></script>
+    <script src="api-config.js"></script>
+    <script src="sidepanel.js"></script>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Chronos — Codebase Intelligence",
+  "version": "0.2.0",
+  "description": "Explore GitHub repository history and codebase insights from your Chrome side panel.",
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "storage",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open Chronos"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}
