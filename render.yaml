@@ -6,7 +6,7 @@ services:
     plan: free
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
-    dockerCommand: /bin/sh -c 'exec python -m app.supervisor'
+    dockerCommand: python -m app.supervisor
     healthCheckPath: /health
     autoDeployTrigger: off
     envVars:
