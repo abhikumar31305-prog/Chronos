@@ -2,7 +2,15 @@
 
 Production uses the existing Docker Compose API/worker/Caddy architecture with a **managed Redis service**. Caddy obtains and renews an HTTPS certificate for the configured domain. The API is not published directly to the internet; only ports 80 and 443 are exposed. A local/self-hosted Redis service is available for development and staging through a Compose profile; it is not the recommended production data store.
 
-## Requirements
+## Render Free staging topology
+
+The root [render.yaml](../render.yaml) defines one Render Free Docker web service. It runs the API and the existing RQ worker under [the supervisor](../backend/app/supervisor.py), uses Render's `PORT`, and checks the existing `/health` endpoint. The shell startup command uses `exec` so the supervisor receives container signals directly. Both child processes inherit the same Upstash `REDIS_URL`; the worker uses the shared `chronos-analysis` queue. Production settings still require Redis TLS (`rediss://`) and exact extension origins. The Blueprint does not define a Render Key Value service, a separate worker, or any paid service.
+
+See the [free Render/Upstash staging guide](free-deployment.md) for the resource limits, secret setup, owner-supplied values, extension build, provider limitations, and validation procedure. The Blueprint uses `sync: false` for `REDIS_URL` and `ALLOWED_ORIGINS`; provide them securely in Render rather than committing values.
+
+Uvicorn's forwarded-header trust configuration is not broadened by this Blueprint. Verify Render's current client-IP mechanism and trusted proxy boundary before relying on per-client rate limits; do not set `--forwarded-allow-ips=*` or trust spoofable forwarded headers. The Blueprint's low queue and concurrency caps are intended for staging, not a substitute for this verification.
+
+## Compose requirements
 
 - A Linux host with Docker Engine and the Docker Compose plugin.
 - A DNS name whose A/AAAA records point to the host.

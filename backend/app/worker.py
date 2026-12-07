@@ -9,6 +9,7 @@ import tempfile
 from redis.exceptions import RedisError
 
 from app.job_service import (
+    QUEUE_NAME,
     complete_analysis_job,
     fail_analysis_job,
     redis_connection,
@@ -108,9 +109,14 @@ def run_worker() -> None:
     cleanup_stale_clone_directories(worker_temp_root)
     tempfile.tempdir = str(worker_temp_root)
     connection = rq_redis_connection()
-    queues = [Queue("chronos-analysis", connection=connection)]
+    queues = [Queue(QUEUE_NAME, connection=connection)]
+    worker_ttl_seconds = int(os.getenv("CHRONOS_RQ_WORKER_TTL_SECONDS", "420"))
+    if worker_ttl_seconds <= 15:
+        raise ValueError("CHRONOS_RQ_WORKER_TTL_SECONDS must be greater than 15.")
     logger.info("analysis_worker_started")
-    Worker(queues, connection=connection).work(with_scheduler=True)
+    Worker(queues, connection=connection, worker_ttl=worker_ttl_seconds).work(
+        with_scheduler=True
+    )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: chronos-api
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    dockerCommand: /bin/sh -c 'exec python -m app.supervisor'
+    healthCheckPath: /health
+    maxShutdownDelaySeconds: 300
+    autoDeployTrigger: off
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: REDIS_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: CACHE_TTL_SECONDS
+        value: "3600"
+      - key: JOB_TTL_SECONDS
+        value: "21600"
+      - key: REDIS_CONNECT_TIMEOUT_SECONDS
+        value: "3"
+      - key: REDIS_SOCKET_TIMEOUT_SECONDS
+        value: "10"
+      - key: REDIS_RETRY_ATTEMPTS
+        value: "3"
+      - key: MAX_REPOSITORY_SIZE_MB
+        value: "25"
+      - key: MAX_ANALYSIS_SECONDS
+        value: "240"
+      - key: MAX_CONCURRENT_JOBS_PER_IP
+        value: "1"
+      - key: MAX_QUEUE_LENGTH
+        value: "1"
+      - key: RATE_LIMIT_PER_IP
+        value: "10"
+      - key: RATE_LIMIT_WINDOW_SECONDS
+        value: "60"
+      - key: MAX_RESPONSE_BYTES
+        value: "4000000"
+      - key: CHRONOS_RQ_WORKER_TTL_SECONDS
+        value: "250"
+      - key: LOG_LEVEL
+        value: INFO

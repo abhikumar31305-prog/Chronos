@@ -345,7 +345,7 @@ The extension does not request access to all websites. It reads the active tab U
 
 ## Build and deploy
 
-See the [deployment guide](docs/deployment.md) for the Docker Compose API/worker/Redis/Caddy setup and production extension build. See the [security overview](docs/security.md) and [Chrome Web Store release guide](docs/chrome-web-store-release.md) for security boundaries, permission justifications, privacy disclosures, and owner-supplied publication requirements. Production builds require `CHRONOS_ENVIRONMENT=production` and an HTTPS `CHRONOS_API_BASE`; the generated `extension/dist` directory contains the package with an exact API host permission.
+See the [deployment guide](docs/deployment.md) for the Docker Compose API/worker/Redis/Caddy setup and the [free Render/Upstash staging guide](docs/free-deployment.md) for the one-service hobby topology and its limitations. The Render Blueprint is at [render.yaml](render.yaml). See the [security overview](docs/security.md) and [Chrome Web Store release guide](docs/chrome-web-store-release.md) for security boundaries, permission justifications, privacy disclosures, and owner-supplied publication requirements. Production extension builds require `CHRONOS_ENVIRONMENT=production` and an HTTPS `CHRONOS_API_BASE`; the generated `extension/dist` directory contains the package with an exact API host permission.
 
 ## Run backend and extension tests
 
